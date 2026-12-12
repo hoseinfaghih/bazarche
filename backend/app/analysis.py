@@ -1,6 +1,7 @@
 """End-to-end analysis pipeline shared by the API and the CLI."""
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import IO, Any
@@ -9,54 +10,64 @@ import pandas as pd
 
 from .classify import classify_messages
 from .config import Settings, get_settings
-from .dedup import mark_duplicates
-from .drafts import prefetch
+from .dedup import canonical_rows, mark_duplicates
+from .diagnostics import DataWarning
 from .ingest import load_messages
 from .orders import extract_order_ref
-from .urgency import is_urgent
+from .sla import BUSINESS_END, BUSINESS_START, BUSINESS_WEEKDAYS, HOLIDAYS, SLA_MINUTES
+from .timestamps import TEHRAN, parse_timestamp
+from .urgency import evaluate_attention
+
+logger = logging.getLogger(__name__)
 
 
 def parse_now(value: str | None) -> datetime:
     if not value:
         return datetime.now(timezone.utc)
-    ts = pd.Timestamp(value)
-    if ts.tzinfo is None:
-        ts = ts.tz_localize("UTC")
-    return ts.tz_convert("UTC").to_pydatetime()
+    return parse_timestamp(value)
 
 
 def _iso(value: Any) -> str | None:
     if value is None or pd.isna(value):
         return None
-    return pd.Timestamp(value).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+    return pd.Timestamp(value).tz_convert("UTC").isoformat().replace("+00:00", "Z")
 
 
-def enrich(df: pd.DataFrame, now: datetime, settings: Settings) -> pd.DataFrame:
-    """Add order_ref, duplicate_of, category and is_urgent columns."""
+def enrich(
+    df: pd.DataFrame, now: datetime, settings: Settings, warnings: list[DataWarning],
+) -> tuple[pd.DataFrame, dict]:
+    """Enrich each record and use original row identity for group calculations."""
     df = df.copy()
-    df["order_ref"] = [extract_order_ref(o, b) for o, b in zip(df["order_ref"], df["body"])]
-    df["duplicate_of"] = mark_duplicates(df)
-
-    canonical = df["duplicate_of"].isna()
-    categories = classify_messages(df[canonical], settings)
-    by_id = dict(zip(df.loc[canonical, "message_id"], categories))
-    df["category"] = [
-        by_id[dup if dup is not None else mid]
-        for mid, dup in zip(df["message_id"], df["duplicate_of"])
+    df["order_ref"] = [
+        extract_order_ref(row.order_ref, row.body, row=row.source_row, warnings=warnings)
+        for row in df.itertuples(index=False)
     ]
+    df["canonical_row"] = canonical_rows(df)
+    canonical = df["canonical_row"] == df.index
+    df["duplicate_of"] = mark_duplicates(df, df["canonical_row"])
+    assessments, classification_metrics = classify_messages(df[canonical], settings)
+    labels = df["canonical_row"].map(assessments)
+    df["category"] = [assessment.result.category for assessment in labels]
+    df["severity"] = [assessment.result.severity for assessment in labels]
+    df["classification_source"] = [assessment.source for assessment in labels]
+    df["classification_fallback_reason"] = [assessment.fallback_reason for assessment in labels]
+    df["group_answered_at"] = df.groupby("canonical_row")["answered_at"].transform("min")
 
-    df["is_urgent"] = [
-        bool(is_canonical)
-        and is_urgent(hint, received, answered, now, settings.urgent_sla_business_hours)
-        for is_canonical, hint, received, answered in zip(
-            canonical, df["severity_hint"], df["received_at"], df["answered_at"]
+    df["attention"] = [
+        evaluate_attention(severity, received, answered, now, canonical=is_original)
+        for severity, received, answered, is_original in zip(
+            df["severity"], df["received_at"], df["group_answered_at"], canonical,
         )
     ]
-    return df
+    df["is_urgent"] = [attention.is_urgent for attention in df["attention"]]
+    return df, classification_metrics
 
 
-def build_report(df: pd.DataFrame, include_details: bool = False) -> dict[str, Any]:
-    unique = df[df["duplicate_of"].isna()]
+def build_report(
+    df: pd.DataFrame, now: datetime, warnings: list[DataWarning],
+    classification_metrics: dict, include_details: bool,
+) -> dict[str, Any]:
+    unique = df.loc[df["canonical_row"] == df.index]
     counts = unique["category"].value_counts()
 
     messages: list[dict[str, Any]] = []
@@ -77,18 +88,46 @@ def build_report(df: pd.DataFrame, include_details: bool = False) -> dict[str, A
                     "answered_at": _iso(row.answered_at),
                     "subject": row.subject,
                     "body": row.body,
-                    "severity": row.severity_hint,
+                    "severity": row.severity,
                     "severity_hint": row.severity_hint,
+                    "classification_source": row.classification_source,
+                    "classification_fallback_reason": row.classification_fallback_reason,
+                    "source_row": row.source_row,
+                    "original_source_row": int(df.at[row.canonical_row, "source_row"]),
+                    "group_answered_at": _iso(row.group_answered_at),
+                    "attention_eligible": row.attention.eligible,
+                    "business_minutes_left": row.attention.minutes_left,
+                    "business_minutes_left_display": row.attention.display_minutes_left,
                 }
             )
         messages.append(item)
 
-    return {
+    report = {
         "total_unique_messages": int(len(unique)),
         "category_counts": {str(k): int(v) for k, v in counts.items()},
-        "urgent_message_ids": sorted(unique.loc[unique["is_urgent"], "message_id"].tolist()),
+        "urgent_message_ids": sorted(unique.loc[unique["is_urgent"].astype(bool), "message_id"].tolist()),
         "messages": messages,
     }
+    if include_details:
+        attention_rows = sorted(
+            (row for row in unique.itertuples(index=False) if row.attention.eligible),
+            key=lambda row: (row.attention.remaining, row.source_row),
+        )
+        report.update(
+            attention_source_rows=[row.source_row for row in attention_rows],
+            data_warnings=warnings,
+            classification_metrics=classification_metrics,
+            sla={
+                "reference_time": _iso(now),
+                "timezone": TEHRAN.key,
+                "working_weekdays": [day + 1 for day in sorted(BUSINESS_WEEKDAYS)],
+                "shift_start": BUSINESS_START.isoformat(timespec="minutes"),
+                "shift_end": BUSINESS_END.isoformat(timespec="minutes"),
+                "holidays": [day.isoformat() for day in sorted(HOLIDAYS)],
+                "threshold_minutes": SLA_MINUTES,
+            },
+        )
+    return report
 
 
 def analyze(
@@ -96,15 +135,12 @@ def analyze(
     now: datetime | None = None,
     settings: Settings | None = None,
     include_details: bool = False,
-    prefetch_drafts: bool = False,
 ) -> dict[str, Any]:
     settings = settings or get_settings()
-    now = now or datetime.now(timezone.utc)
-    df = load_messages(source)
-    df = enrich(df, now, settings)
-    report = build_report(df, include_details=include_details)
-    if prefetch_drafts:
-        # drafts are generated up front so they are instant when requested
-        urgent = set(report["urgent_message_ids"])
-        prefetch([m for m in report["messages"] if m["message_id"] in urgent], settings)
-    return report
+    now = parse_now(now.isoformat() if now is not None else None)
+    warnings: list[DataWarning] = []
+    df, classification_metrics = enrich(load_messages(source, warnings), now, settings, warnings)
+    for warning in warnings:
+        logger.warning("CSV row %d: %s", warning["source_row"], warning["code"])
+    logger.info("Classification: %s", classification_metrics)
+    return build_report(df, now, warnings, classification_metrics, include_details)

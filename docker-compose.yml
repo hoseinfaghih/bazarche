@@ -5,14 +5,15 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/data
+      - classification-cache:/var/cache/bazarcheh
     env_file:
       - path: .env
         required: false
     environment:
-      URGENT_SLA_BUSINESS_HOURS: "24"
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      LLM_CACHE_PATH: ${LLM_CACHE_PATH:-/var/cache/bazarcheh/classification.sqlite3}
 
   frontend:
     build: ./frontend
@@ -20,3 +21,6 @@ services:
       - "5173:80"
     depends_on:
       - backend
+
+volumes:
+  classification-cache:

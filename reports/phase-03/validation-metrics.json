@@ -1,0 +1,782 @@
+{
+  "slice": "validation",
+  "messages": 32,
+  "language_counts": {
+    "fa": 23,
+    "en": 4,
+    "finglish": 5
+  },
+  "reference_time": "2026-08-24T07:00:00Z",
+  "category_order": [
+    "delivery",
+    "payment",
+    "refund",
+    "product_quality",
+    "account",
+    "other"
+  ],
+  "legacy_keyword_and_hint": {
+    "accuracy": 0.71875,
+    "macro_f1": 0.7337,
+    "category_scores": {
+      "delivery": {
+        "precision": 0.714286,
+        "recall": 0.714286,
+        "f1": 0.714286,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2,
+        "support": 7
+      },
+      "payment": {
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "support": 2
+      },
+      "refund": {
+        "precision": 1.0,
+        "recall": 0.625,
+        "f1": 0.769231,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3,
+        "support": 8
+      },
+      "product_quality": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857143,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "support": 8
+      },
+      "account": {
+        "precision": 1.0,
+        "recall": 0.666667,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "support": 3
+      },
+      "other": {
+        "precision": 0.333333,
+        "recall": 0.75,
+        "f1": 0.461538,
+        "tp": 3,
+        "fp": 6,
+        "fn": 1,
+        "support": 4
+      }
+    },
+    "confusion_matrix": {
+      "delivery": [
+        5,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "payment": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "refund": [
+        0,
+        0,
+        5,
+        0,
+        0,
+        3
+      ],
+      "product_quality": [
+        1,
+        0,
+        0,
+        6,
+        0,
+        1
+      ],
+      "account": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "other": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    "high_severity": {
+      "precision": 0.111111,
+      "recall": 0.333333,
+      "f1": 0.166667,
+      "tp": 1,
+      "fp": 8,
+      "fn": 2,
+      "support": 3
+    },
+    "urgency": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "support": 2
+    },
+    "errors": [
+      {
+        "message_id": "M9c147d3f",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "refund",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M4242858e",
+        "expected": [
+          "other",
+          "low"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mda6bb2ca",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M8152dbb6",
+        "expected": [
+          "delivery",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mb4a4318d",
+        "expected": [
+          "account",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M0ffcbf5e",
+        "expected": [
+          "refund",
+          "low"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M2a84fb5e",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "delivery",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M82300d49",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M1c45d94f",
+        "expected": [
+          "other",
+          "low"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M526bd7d3",
+        "expected": [
+          "other",
+          "medium"
+        ],
+        "observed": [
+          "delivery",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": true
+      },
+      {
+        "message_id": "Me45334c8",
+        "expected": [
+          "other",
+          "low"
+        ],
+        "observed": [
+          "other",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Ma1902a00",
+        "expected": [
+          "product_quality",
+          "medium"
+        ],
+        "observed": [
+          "product_quality",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mecabba4f",
+        "expected": [
+          "delivery",
+          "high"
+        ],
+        "observed": [
+          "delivery",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M94c5e270",
+        "expected": [
+          "delivery",
+          "medium"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mfde0fb7d",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "refund",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mdbf56910",
+        "expected": [
+          "product_quality",
+          "medium"
+        ],
+        "observed": [
+          "product_quality",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M9cc2d440",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "refund",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mcdfb8b4c",
+        "expected": [
+          "product_quality",
+          "high"
+        ],
+        "observed": [
+          "other",
+          "medium"
+        ],
+        "expected_urgent": true,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M51e1dd54",
+        "expected": [
+          "payment",
+          "low"
+        ],
+        "observed": [
+          "payment",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M225b819b",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "product_quality",
+          "high"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      }
+    ],
+    "usage": {
+      "requests": 0,
+      "elapsed_seconds": 0.001384
+    },
+    "invalid_output_rate": null
+  },
+  "local_rules_and_fallback": {
+    "accuracy": 0.65625,
+    "macro_f1": 0.658308,
+    "category_scores": {
+      "delivery": {
+        "precision": 0.714286,
+        "recall": 0.714286,
+        "f1": 0.714286,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2,
+        "support": 7
+      },
+      "payment": {
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.571429,
+        "tp": 2,
+        "fp": 3,
+        "fn": 0,
+        "support": 2
+      },
+      "refund": {
+        "precision": 1.0,
+        "recall": 0.375,
+        "f1": 0.545455,
+        "tp": 3,
+        "fp": 0,
+        "fn": 5,
+        "support": 8
+      },
+      "product_quality": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857143,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "support": 8
+      },
+      "account": {
+        "precision": 1.0,
+        "recall": 0.666667,
+        "f1": 0.8,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "support": 3
+      },
+      "other": {
+        "precision": 0.333333,
+        "recall": 0.75,
+        "f1": 0.461538,
+        "tp": 3,
+        "fp": 6,
+        "fn": 1,
+        "support": 4
+      }
+    },
+    "confusion_matrix": {
+      "delivery": [
+        5,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "payment": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "refund": [
+        0,
+        2,
+        3,
+        0,
+        0,
+        3
+      ],
+      "product_quality": [
+        1,
+        0,
+        0,
+        6,
+        0,
+        1
+      ],
+      "account": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "other": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    "high_severity": {
+      "precision": 1.0,
+      "recall": 0.666667,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "support": 3
+    },
+    "urgency": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.666667,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "support": 2
+    },
+    "errors": [
+      {
+        "message_id": "M9c147d3f",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mac9f0951",
+        "expected": [
+          "payment",
+          "low"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mda6bb2ca",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M46f50070",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "product_quality",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M8152dbb6",
+        "expected": [
+          "delivery",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mb4a4318d",
+        "expected": [
+          "account",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M0ffcbf5e",
+        "expected": [
+          "refund",
+          "low"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M2a84fb5e",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "delivery",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M82300d49",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M46f25467",
+        "expected": [
+          "delivery",
+          "low"
+        ],
+        "observed": [
+          "delivery",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M526bd7d3",
+        "expected": [
+          "other",
+          "medium"
+        ],
+        "observed": [
+          "delivery",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M94c5e270",
+        "expected": [
+          "delivery",
+          "medium"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M8cfa37d0",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "product_quality",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M9cc2d440",
+        "expected": [
+          "refund",
+          "medium"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "Mcdfb8b4c",
+        "expected": [
+          "product_quality",
+          "high"
+        ],
+        "observed": [
+          "other",
+          "low"
+        ],
+        "expected_urgent": true,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M51e1dd54",
+        "expected": [
+          "payment",
+          "low"
+        ],
+        "observed": [
+          "payment",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      },
+      {
+        "message_id": "M225b819b",
+        "expected": [
+          "product_quality",
+          "low"
+        ],
+        "observed": [
+          "product_quality",
+          "medium"
+        ],
+        "expected_urgent": false,
+        "observed_urgent": false
+      }
+    ],
+    "usage": {
+      "requests": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "responses_with_usage": 0,
+      "predictions_expected": 0,
+      "predictions_rejected": 0,
+      "unexpected_predictions": 0,
+      "sources": {
+        "fallback": 32
+      },
+      "fallback_reasons": {
+        "llm_not_configured": 32
+      },
+      "cache_unavailable": false,
+      "elapsed_seconds": 0.005552
+    },
+    "invalid_output_rate": null
+  }
+}

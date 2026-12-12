@@ -1,80 +1,54 @@
-import { useState } from 'react';
-import type { Message } from '../types';
-import { requestDraft } from '../api';
+import type { AttentionRow } from '../sla';
+import { formatDate, formatNumber } from '../format';
+import DraftReply from './DraftReply';
 
 interface Props {
-  ids: string[];
-  messages: Message[];
+  rows: AttentionRow[];
+  timezone: string;
+  unknownCount: number;
 }
 
-function minutesLeft(receivedAt: string): number {
-  const elapsed = (Date.now() - Date.parse(receivedAt)) / 60000;
-  return Math.round(120 - elapsed);
+function describe(minutes: number | null): string {
+  if (minutes === null) return 'زمان نامشخص';
+  if (minutes === 0) return 'مهلت به پایان رسیده';
+  return minutes > 0
+    ? `${formatNumber(minutes)} دقیقهٔ کاری باقی‌مانده`
+    : `${formatNumber(-minutes)} دقیقهٔ کاری تأخیر`;
 }
 
-function describe(minutes: number): string {
-  const abs = Math.abs(minutes);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  const t = h > 0 ? `${h}h ${m}m` : `${m}m`;
-  return minutes > 0 ? `${t} left` : `overdue by ${t}`;
-}
-
-export default function AttentionList({ ids, messages }: Props) {
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-  const byId = new Map(messages.map((m) => [m.message_id, m]));
-
-  async function onDraft(m: Message) {
-    setBusy(m.message_id);
-    try {
-      const d = await requestDraft({
-        message_id: m.message_id,
-        customer_id: m.customer_id,
-        subject: m.subject,
-        body: m.body,
-      });
-      setDrafts((prev) => ({ ...prev, [m.message_id]: d.draft }));
-    } finally {
-      setBusy(null);
-    }
-  }
-
+export default function AttentionList({ rows, timezone, unknownCount }: Props) {
   return (
-    <section className="card">
-      <h2>Needs attention ({ids.length})</h2>
-      {ids.length === 0 ? (
-        <p className="muted">Nothing needs attention.</p>
+    <section className="card attention-panel" aria-labelledby="attention-title">
+      <h2 id="attention-title">نیازمند رسیدگی <span className="muted">({formatNumber(rows.length)})</span></h2>
+      {unknownCount > 0 && (
+        <p className="notice" role="status">
+          زمان دریافت {formatNumber(unknownCount)} پیام نامشخص است. فوریت این پیام‌ها قابل محاسبه نیست.
+        </p>
+      )}
+      {rows.length === 0 ? (
+        <p className="muted">در حال حاضر پیامی نیازمند رسیدگی نیست.</p>
       ) : (
         <ul className="attention-list">
-          {ids.map((id) => {
-            const m = byId.get(id);
-            if (!m) return null;
-            const left = minutesLeft(m.received_at);
+          {rows.map(({ message: m, minutesLeft }) => {
+            const state = minutesLeft === null ? 'unknown' : minutesLeft <= 0 ? 'overdue' : 'pending';
             return (
               <li
-                key={id}
+                key={m.source_row}
                 data-testid="attention-row"
-                data-message-id={id}
-                data-business-minutes-left={left}
+                data-message-id={m.message_id}
+                data-business-minutes-left={minutesLeft ?? undefined}
               >
-                <code>{id}</code> <span dir="auto">{m.subject}</span>
-                <div className="attention-meta">
-                  Received {new Date(m.received_at).toLocaleString()} - {describe(left)}
-                </div>
-                <button
-                  type="button"
-                  data-testid="draft-button"
-                  disabled={busy === id}
-                  onClick={() => onDraft(m)}
-                >
-                  {busy === id ? 'Drafting...' : 'Draft reply'}
-                </button>
-                {drafts[id] !== undefined && (
-                  <div className="draft-box" dir="auto" data-testid="draft-text">
-                    {drafts[id]}
+                <div className="attention-main">
+                  <div className="attention-content">
+                    <bdi className="attention-subject">{m.subject || m.body || 'پیام بدون متن'}</bdi>
+                    <div className="attention-meta">
+                      {m.message_id && <code dir="ltr">{m.message_id}</code>}
+                      {m.received_at && <time dateTime={m.received_at}>{formatDate(m.received_at, timezone)}</time>}
+                    </div>
                   </div>
-                )}
+                  <span className={`sla-status ${state}`}>{describe(minutesLeft)}</span>
+                </div>
+                <DraftReply message={m} />
               </li>
             );
           })}

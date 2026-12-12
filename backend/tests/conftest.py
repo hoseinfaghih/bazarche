@@ -17,7 +17,6 @@ does not work.",,low
 @pytest.fixture(autouse=True)
 def _no_llm(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LLM_BASE_URL", raising=False)
-    monkeypatch.setenv("URGENT_SLA_BUSINESS_HOURS", "2")
 
 
 @pytest.fixture

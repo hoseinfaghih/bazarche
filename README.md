@@ -43,7 +43,15 @@ Sara lives in this dashboard all day, so the screen matters as much as the numbe
 - `data/`: put the export files you received here (mounted into the backend at `/data`).
 - `docker-compose.yml`, `.env.example`.
 
-`docker compose up --build` then open http://localhost:5173.
+Install Docker with Linux containers and the Compose plugin. The first build
+needs access to Docker Hub, PyPI, and the npm registry. From the repository root,
+run `docker compose up` and open http://localhost:5173. Ports 5173 and 8000 must
+be available. Use `docker compose up --build` after changing the source.
+
+The app starts without an LLM. To enable it, copy `.env.example` to a local
+`.env` and configure the endpoint, model, and key. Keep `.env` outside version
+control. The development sample in `data/messages_sample.csv` can be uploaded
+as soon as the dashboard loads.
 
 ## The CLI (please keep this working)
 
